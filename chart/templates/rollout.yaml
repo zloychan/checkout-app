@@ -1,5 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ include "checkout.name" . }}
   labels: {{- include "checkout.labels" . | nindent 4 }}
@@ -8,6 +8,11 @@ spec:
   replicas: {{ .Values.replicas }}   # with autoscaling on, the HPA owns this field
   {{- end }}
   progressDeadlineSeconds: {{ .Values.progressDeadlineSeconds }}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 50
+        - pause: {}
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "checkout.name" . }}
