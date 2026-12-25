@@ -14,11 +14,19 @@ spec:
   hostnames:
     - {{ required "gatewayApi.host is required with trafficRouting: gatewayapi" .Values.gatewayApi.host }}
   rules:
-    - backendRefs:
-        - name: {{ $name }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ $name }}
           port: 80
           weight: 100
-        - name: {{ $name }}-canary
+        - group: ""
+          kind: Service
+          name: {{ $name }}-canary
           port: 80
           weight: 0
 {{- end }}
